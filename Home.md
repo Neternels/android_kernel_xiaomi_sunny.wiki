@@ -65,8 +65,8 @@ This section describes how to inline the kernel with the ROM you're building.
 1) Make sure this [commit](https://github.com/DotOS/android_vendor_dot/commit/06e25005cd7fcec4b3c1449102d275a81a38eda1#diff-7c23235dd58c1d888df0f3a367ca789c2f562e6d04a4887fdfc8cc11ae016eec) for enabling inline kernel compilation with `newer versions` of GCC exists in `vendor/<rom>` of the source as we will be a using `GCC 12` unlike `deprecated GCC 4.9` synced from `AOSP` git, else `cherry-pick` it.
 2) In your device tree, navigate to `BoardConfig` makefile
 ```bash
-- Drop TARGET_KERNEL_CLANG_COMPILE flag
-- Enable TARGET_KERNEL_NEW_GCC_COMPILE flag
+- Set TARGET_KERNEL_CLANG_COMPILE as false
+- Set TARGET_KERNEL_NEW_GCC_COMPILE as true
 ```
 3) Now Clone EvaGCC from Statix Org
 
