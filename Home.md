@@ -42,19 +42,17 @@ This subsections aims at downloading and building the kernel from source. Not ap
 
 Run the following command to clone the source locally. 
 
-`git clone --depth 1 https://github.com/NetErnels/android_kernel_xiaomi_mojito.git mojito`
+`git clone --depth 1 https://github.com/NetErnels/android_kernel_xiaomi_mojito.git mojito -b staging-test`
 
 #### Building 
 
 The building part is the easiest part here, since you are going to use my script to accomplish the task smoothly.
 
 1. Change directory to `mojito` folder. This is what you call `root` folder.
-2. Grab my latest kernel building script from the command below:
-`curl https://bin.cyberknight777.dev/KnGb/raw > kernel.sh`
 
-4. Run the script. `kver=1 zipn=NetErnels-mojito ./kernel.sh img mod mkzip` will start building the kernel. Sit back and enjoy because this will download toolchains, flasher and few scripts. Everything in this point depends on your internet speed.
-5. If the build is successful, obtain the kernel zip from `anykernel3-mojito` folder inside root directory. At this point, I guess you know how the kernel zip looks like.
-5. Flash the zip and enjoy your newly built kernel.
+2. Run the script. `kver=1 zipn=NetErnels-mojito ./kernel.sh img mod mkzip` will start building the kernel. Sit back and enjoy because this will download toolchains, flasher and few scripts. Everything in this point depends on your internet speed.
+3. If the build is successful, obtain the kernel zip from `anykernel3-mojito` folder inside root directory. At this point, I guess you know how the kernel zip looks like.
+4. Flash the zip and enjoy your newly built kernel.
 
 ***
 ### Inline building
@@ -63,10 +61,13 @@ The building part is the easiest part here, since you are going to use my script
 This section describes how to inline the kernel with the ROM you're building.
 
 1) Make sure this [commit](https://github.com/DotOS/android_vendor_dot/commit/06e25005cd7fcec4b3c1449102d275a81a38eda1#diff-7c23235dd58c1d888df0f3a367ca789c2f562e6d04a4887fdfc8cc11ae016eec) for enabling inline kernel compilation with `newer versions` of GCC exists in `vendor/<rom>` of the source as we will be a using `GCC 12` unlike `deprecated GCC 4.9` synced from `AOSP` git, else `cherry-pick` it.
-2) In your device tree, navigate to `BoardConfig` makefile
+2) In your device tree, navigate to `BoardConfig` makefile and set the following flags
 ```bash
-- Set TARGET_KERNEL_CLANG_COMPILE as false
-- Set TARGET_KERNEL_NEW_GCC_COMPILE as true
+- TARGET_KERNEL_CLANG_COMPILE := false
+- TARGET_KERNEL_NEW_GCC_COMPILE := true
+- KERNEL_TOOLCHAIN := $(PWD)/prebuilts/gcc/linux-x86/aarch64/aarch64-elf/bin
+- TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-elf-
+- TARGET_KERNEL_CROSS_COMPILE_PREFIX_ARM32 := arm-eabi-
 ```
 3) Now Clone EvaGCC from Statix Org
 
@@ -183,6 +184,20 @@ In file included from /home/vishusingapuriya_gmail_com/ssos/kernel/xiaomi/sm6150
 ```
 
 - Then you need this [commit](https://github.com/xdroid-oss/xd_build_soong/commit/25c9baf5d59a9a47aab5f0a016c3bf2aaf04304a) in your build/soong and your build won't have any spams.
+
+10) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/945eb819c390da1051550443abadb8c3479193e4) in your `vendor/<rom>` to use LLVM binutils.
+
+- Then add the following flag in your boardconfig.mk:
+```bash
+KERNEL_SUPPORTS_LLVM_TOOLS := true
+```
+
+11) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/4ed7e1f04770454fadc048ad9fc2e605578aae98) in your `vendor/<rom>` to fully utilize LLVM binutils from EvaGCC.
+
+- Then add the following flag in your boardconfig.mk:
+```bash
+LLVM_TOOLS := $(KERNEL_TOOLCHAIN)
+```
 
 That's all, hope you have a fun time compiling my kernel for personal usage or inlining my kernel, I know the steps are sorta complex, but trust me it's worth it :).
 
