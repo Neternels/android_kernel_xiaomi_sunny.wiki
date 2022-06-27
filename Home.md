@@ -185,7 +185,7 @@ In file included from /home/vishusingapuriya_gmail_com/ssos/kernel/xiaomi/sm6150
 
 - Then you need this [commit](https://github.com/xdroid-oss/xd_build_soong/commit/25c9baf5d59a9a47aab5f0a016c3bf2aaf04304a) in your build/soong and your build won't have any spams.
 
-10) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/945eb819c390da1051550443abadb8c3479193e4) in your `vendor/<rom>` to use LLVM binutils.
+10) Pick this [commit](https://github.com/dakkshesh07/vendor_radiant/commit/9b632f8d12f32ca220a348f8a88eaa97aa90e133) in your `vendor/<rom>` to use LLVM binutils.
 
 - Then add the following flag in your boardconfig.mk:
 ```bash
