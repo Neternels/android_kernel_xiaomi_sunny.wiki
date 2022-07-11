@@ -192,7 +192,7 @@ In file included from /home/vishusingapuriya_gmail_com/ssos/kernel/xiaomi/sm6150
 KERNEL_SUPPORTS_LLVM_TOOLS := true
 ```
 
-11) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/2d0e0d456350c07f37d825d570d940770101f213) in your `vendor/<rom>` to fully utilize LLVM binutils from EvaGCC.
+11) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/c8680228f1ba8809aa820919371f27166649c0b2) in your `vendor/<rom>` to fully utilize LLVM binutils from EvaGCC.
 
 - Then add the following flag in your boardconfig.mk:
 ```bash
