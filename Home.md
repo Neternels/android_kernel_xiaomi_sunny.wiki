@@ -185,14 +185,27 @@ In file included from /home/vishusingapuriya_gmail_com/ssos/kernel/xiaomi/sm6150
 
 - Then you need this [commit](https://github.com/xdroid-oss/xd_build_soong/commit/25c9baf5d59a9a47aab5f0a016c3bf2aaf04304a) in your build/soong and your build won't have any spams.
 
-10) Pick this [commit](https://github.com/dakkshesh07/vendor_radiant/commit/9b632f8d12f32ca220a348f8a88eaa97aa90e133) in your `vendor/<rom>` to use LLVM binutils.
+10) If your ROM uses ArrowOS vendor as a base or enforces LLVM Binutils in which case you might encounter the following error:-
+```bash
+clang-14: error: unable to execute command: Executable "ld" doesn't exist!
+clang-14: error: linker command failed with exit code 1 (use -v to see invocation)
+```
+
+- Then you will need this [commit](https://bin.cyberknight777.dev/tYe5) in your `vendor/<rom>` and you will need to set the following flags in your Device tree:-
+
+```bash
+TARGET_KERNEL_LLVM_BINUTILS := true
+TARGET_KERNEL_USE_IAS := false
+```
+
+11) Pick this [commit](https://github.com/dakkshesh07/vendor_radiant/commit/9b632f8d12f32ca220a348f8a88eaa97aa90e133) in your `vendor/<rom>` to use LLVM binutils.
 
 - Then add the following flag in your boardconfig.mk:
 ```bash
 KERNEL_SUPPORTS_LLVM_TOOLS := true
 ```
 
-11) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/c8680228f1ba8809aa820919371f27166649c0b2) in your `vendor/<rom>` to fully utilize LLVM binutils from EvaGCC.
+12) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/c8680228f1ba8809aa820919371f27166649c0b2) in your `vendor/<rom>` to fully utilize LLVM binutils from EvaGCC.
 
 - Then add the following flag in your boardconfig.mk:
 ```bash
