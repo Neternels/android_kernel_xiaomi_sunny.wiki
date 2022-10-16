@@ -191,12 +191,13 @@ clang-14: error: unable to execute command: Executable "ld" doesn't exist!
 clang-14: error: linker command failed with exit code 1 (use -v to see invocation)
 ```
 
-- Then you will need this [commit](https://bin.cyberknight777.dev/tYe5) in your `vendor/<rom>` and you will need to set the following flags in your Device tree:-
+- Then you will need this [commit](https://bin.cyberknight777.dev/tYe5) in your `vendor/<rom>` and you will need to set the following flags in your device tree:-
 
 ```bash
 TARGET_KERNEL_LLVM_BINUTILS := true
 TARGET_KERNEL_USE_IAS := false
 ```
+(Once you do this, you can ignore step 11 and 12).
 
 11) Pick this [commit](https://github.com/dakkshesh07/vendor_radiant/commit/9b632f8d12f32ca220a348f8a88eaa97aa90e133) in your `vendor/<rom>` to use LLVM binutils.
 
