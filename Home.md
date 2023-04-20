@@ -42,16 +42,16 @@ This subsections aims at downloading and building the kernel from source. Not ap
 
 Run the following command to clone the source locally. 
 
-`git clone --depth 1 https://github.com/NetErnels/android_kernel_xiaomi_mojito.git mojito -b staging-test`
+`git clone --depth 1 https://github.com/NetErnels/android_kernel_xiaomi_sunny.git sunny -b staging`
 
 #### Building 
 
 The building part is the easiest part here, since you are going to use my script to accomplish the task smoothly.
 
-1. Change directory to `mojito` folder. This is what you call `root` folder.
+1. Change directory to `sunny` folder. This is what you call `root` folder.
 
 2. Run the script. `kver=1 zipn=NetErnels-mojito ./kernel.sh img mod mkzip` will start building the kernel. Sit back and enjoy because this will download toolchains, flasher and few scripts. Everything in this point depends on your internet speed.
-3. If the build is successful, obtain the kernel zip from `anykernel3-mojito` folder inside root directory. At this point, I guess you know how the kernel zip looks like.
+3. If the build is successful, obtain the kernel zip from `anykernel3-sunny` folder inside root directory. At this point, I guess you know how the kernel zip looks like.
 4. Flash the zip and enjoy your newly built kernel.
 
 ***
