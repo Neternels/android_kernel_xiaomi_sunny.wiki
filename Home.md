@@ -1,8 +1,9 @@
-# Welcome to the NetErnels Mojito wiki!
+# Welcome to the NetErnels Sunny wiki!
 
-We will be covering two things -
+I will be covering three things -
 
         - Standalone Building
+        - Standalone Building (Kmanifest)
         - Inline Building
 ***
 ### Standalone Building
@@ -50,24 +51,35 @@ The building part is the easiest part here, since you are going to use my script
 
 1. Change directory to `sunny` folder. This is what you call `root` folder.
 
-2. Run the script. `bash kernel.sh img mod mkzip` will start building the kernel. Sit back and enjoy because this will download toolchains, flasher and few scripts. Everything in this point depends on your internet speed.
+2. Run `sed -i 's/TGI=1/TGI=0/' kramel.sh`.
+
+2. Run the script. `CI=0 OTA=0 RELEASE=0 bash kernel.sh img mod mkzip` will start building the kernel. Sit back and enjoy because this will download toolchains, flasher and few scripts. Everything in this point depends on your internet speed.
 3. If the build is successful, obtain the kernel zip from `anykernel3-sunny` folder inside root directory. At this point, I guess you know how the kernel zip looks like.
 4. Flash the zip and enjoy your newly built kernel.
 
 ***
-### Inline building
+### Standalone Building (Kmanifest)
+***
+
+This section describes how to build the kernel with kernel_manifest.
+
+1) Run `mkdir kernel` and `cd kernel`.
+2) Run `repo init --depth=1 -u https://github.com/aosp-sunny/android_kernel_manifest.git -b master`.
+3) Run `repo sync -j8 -c --force-sync --no-clone-bundle --no-tags`.
+4) Run `./build/build.sh 2>&1 | tee log.txt`.
+5) Get your kernel prebuilts from `out/dist/`.
+
+***
+### Inline Building
 ***
 
 This section describes how to inline the kernel with the ROM you're building.
 
-1) Make sure this [commit](https://github.com/DotOS/android_vendor_dot/commit/06e25005cd7fcec4b3c1449102d275a81a38eda1#diff-7c23235dd58c1d888df0f3a367ca789c2f562e6d04a4887fdfc8cc11ae016eec) for enabling inline kernel compilation with `newer versions` of GCC exists in `vendor/<rom>` of the source as we will be a using `GCC 12` unlike `deprecated GCC 4.9` synced from `AOSP` git, else `cherry-pick` it.
+1) Make sure this [commit](https://github.com/yaap/vendor_yaap/commit/57b48c5ea8be4db516ad02f81f297e69b477288d) for enabling inline kernel compilation with `newer versions` of GCC exists in `vendor/<rom>` of the source as we will be a using `GCC 12` unlike `deprecated GCC 4.9` synced from `AOSP` git, else `cherry-pick` it.
 2) In your device tree, navigate to `BoardConfig` makefile and set the following flags
 ```bash
 - TARGET_KERNEL_CLANG_COMPILE := false
 - TARGET_KERNEL_NEW_GCC_COMPILE := true
-- KERNEL_TOOLCHAIN := $(PWD)/prebuilts/gcc/linux-x86/aarch64/aarch64-elf/bin
-- TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-elf-
-- TARGET_KERNEL_CROSS_COMPILE_PREFIX_ARM32 := arm-eabi-
 ```
 3) Now Clone EvaGCC from Statix Org
 
@@ -93,8 +105,8 @@ This section describes how to inline the kernel with the ROM you're building.
 git clone --depth=1 https://github.com/StatiXOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-elf -b 12.0.0 prebuilts/gcc/linux-x86/aarch64/aarch64-elf
 git clone --depth=1 https://github.com/StatiXOS/android_prebuilts_gcc_linux-x86_arm_arm-eabi -b 12.0.0 prebuilts/gcc/linux-x86/arm/arm-eabi
 ```
-4) Use neternels_defconfig as the defconfig instead of mojito_defconfig
-5) Use `inline` branch of the kernel, not the main branch as inline branch is made for inline builds.
+4) Use neternels_defconfig as the defconfig instead of sunny_defconfig
+5) Use kernel from [here](https://github.com/YAAP/kernel_xiaomi_sunny/commits/fourteen), not the staging branch in NetErnels org as the fork in YAAP is made for inline builds.
 6) Use an updated distro with newer GLIBC.
 7) If you get spams regarding libtinfo6, do install libtinfo6 in your distro to solve it.
 8) Incase you run into the following `error` during the build:-
@@ -177,41 +189,13 @@ In file included from /home/vishusingapuriya_gmail_com/ssos/kernel/xiaomi/sm6150
       | ^~~~~~~~~~~
 ```
 
-- Then remove `CONFIG_ARM64_LSE_ATOMICS=y` from neternels_defconfig
+- Then run this in the kernel dir `curl -s https://bin.cyberknight777.dev/2TOf/raw | patch -p1`
 10) If you get the following spams in your build:-
 ```bash
 "llvm-objdump" is not allowed to be used. See https://android.googlesource.com/platform/build/+/master/Changes.md#PATH_Tools for more information.
 ```
 
 - Then you need this [commit](https://github.com/xdroid-oss/xd_build_soong/commit/25c9baf5d59a9a47aab5f0a016c3bf2aaf04304a) in your build/soong and your build won't have any spams.
-
-10) If your ROM uses ArrowOS vendor as a base or enforces LLVM Binutils in which case you might encounter the following error:-
-```bash
-clang-14: error: unable to execute command: Executable "ld" doesn't exist!
-clang-14: error: linker command failed with exit code 1 (use -v to see invocation)
-```
-
-- Then you will need this [commit](https://bin.cyberknight777.dev/tYe5) in your `vendor/<rom>` and you will need to set the following flags in your device tree:-
-
-```bash
-TARGET_KERNEL_LLVM_BINUTILS := true
-TARGET_KERNEL_USE_IAS := false
-```
-(Once you do this, you can ignore step 11 and 12).
-
-11) Pick this [commit](https://github.com/dakkshesh07/vendor_radiant/commit/9b632f8d12f32ca220a348f8a88eaa97aa90e133) in your `vendor/<rom>` to use LLVM binutils.
-
-- Then add the following flag in your boardconfig.mk:
-```bash
-KERNEL_SUPPORTS_LLVM_TOOLS := true
-```
-
-12) Pick this [commit](https://github.com/cyberknight777/vendor_aosp/commit/c8680228f1ba8809aa820919371f27166649c0b2) in your `vendor/<rom>` to fully utilize LLVM binutils from EvaGCC.
-
-- Then add the following flag in your boardconfig.mk:
-```bash
-LLVM_TOOLS := $(KERNEL_TOOLCHAIN)
-```
 
 That's all, hope you have a fun time compiling my kernel for personal usage or inlining my kernel, I know the steps are sorta complex, but trust me it's worth it :).
 
@@ -222,12 +206,12 @@ That's all, hope you have a fun time compiling my kernel for personal usage or i
 ```bash
 - If you face any errors or bugs, feel free to create a github issue in the repository tab with proper logs, or you can join [@neternels_chat](https://t.me/neternels_chat) and let me know abouut the error / bug you're facing.
 - There wont be any OC, UC, UV variant or messed up display refresh rate variant.
-- Android R and S is supported. MIUI is not supported yet it may boot in MIUI. Usage of my kernel in MIUI is fully on your own responsibility.
+- Android R, S, T, and U is supported. MIUI is not supported yet it may boot in MIUI. Usage of my kernel in MIUI is fully on your own responsibility.
 - I don't do retarded power tweaks so don't expect "super fast" charging or "super slow" charging in my kernel as power drivers are left as per stock but with logging reduced.
 - I use an efficient frequency setup hence the big cluster will only have 2 frequency steps.
-- I put in alot of work for this kernel, the difference between using my kernel and other kernels are highly noticable :).
-- There's hardly logspams in my kernel and the kernel is fully debloated from OEM crap plus unnecessary drivers are not built.
-- Tune kprofiles for better performance / battery backup / balanced usage.
+- I put in alot of work for this kernel, the difference between using my kernel and other kernels are highly noticeable :).
+- There are hardly any logspams in my kernel and the kernel is fully debloated from OEM crap plus unnecessary drivers are not built.
+- Tune KProfiles for better performance / battery backup / balanced usage.
 ```
 
 ***
