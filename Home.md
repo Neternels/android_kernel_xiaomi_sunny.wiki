@@ -53,7 +53,7 @@ The building part is the easiest part here, since you are going to use my script
 
 2. Run `sed -i 's/TGI=1/TGI=0/' kramel.sh`.
 
-2. Run the script. `CI=0 OTA=0 RELEASE=0 bash kernel.sh img mod mkzip` will start building the kernel. Sit back and enjoy because this will download toolchains, flasher and few scripts. Everything in this point depends on your internet speed.
+2. Run the script. `CI=0 OTA=0 RELEASE=0 bash kramel.sh img mod mkzip` will start building the kernel. Sit back and enjoy because this will download toolchains, flasher and few scripts. Everything in this point depends on your internet speed.
 3. If the build is successful, obtain the kernel zip from `anykernel3-sunny` folder inside root directory. At this point, I guess you know how the kernel zip looks like.
 4. Flash the zip and enjoy your newly built kernel.
 
